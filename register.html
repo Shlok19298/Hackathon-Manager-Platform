@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - DrSight</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div style="margin-top: 225px;">
+      <div class="wrapper">
+        <h2 style="text-align:center;">Create an Account</h2>
+      </div>
+
+      <main class="wrapper">
+        <form id="registerForm" action="/register" method="POST" style="max-width: 400px; margin: 40px auto; display: flex; flex-direction: column; gap: 16px;">
+          <input type="text" name="name" placeholder="Full Name" required>
+          <input type="text" name="college" placeholder="College" required>
+          <input type="text" name="branch" placeholder="Branch" required>
+          <input type="text" name="rollno" placeholder="Roll No." required>
+          <input type="number" name="year" placeholder="Year of Passing" required>
+          <input type="email" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+
+          <!-- New: Role -->
+          <div>
+            <label for="role" style="display:block; margin-bottom:6px;">Select Role</label>
+            <select name="role" id="role" required>
+              <option value="">-- choose --</option>
+              <option value="admin">Admin</option>
+              <option value="participant">Participant</option>
+            </select>
+          </div>
+
+          <button type="submit">Register</button>
+          <p>Already have an account? <a href="/login">Login here</a></p>
+        </form>
+      </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

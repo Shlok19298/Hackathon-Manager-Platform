@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Home - DrSight</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="wrapper" style="display:flex; justify-content:space-between; align-items:center; padding: 10px;">
+        <h2>Welcome to DrSight</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button id="dashboardBtn" style="padding: 5px 10px; border: 2px solid #333; background:none; cursor:pointer;">Go to Dashboard</button>
+          <button id="logoutBtn" style="padding: 5px 10px; border: 2px solid red; background:none; color: red; cursor:pointer;">Logout</button>
+        </div>
+    </div>
+
+    <main class="wrapper">
+        <h3 style="margin-top: 20px;">Your Dashboard</h3>
+        <p>Here you can view upcoming events, manage your profile, and connect with the DrSight community.</p>
+    </main>
+
+    <script>
+      document.getElementById('logoutBtn').addEventListener('click', function() {
+          window.location.href = '/logout';
+      });
+      document.getElementById('dashboardBtn').addEventListener('click', function() {
+          window.location.href = '/dashboard'; // sends you to /admin or /participant based on session role
+      });
+    </script>
+</body>
+</html>

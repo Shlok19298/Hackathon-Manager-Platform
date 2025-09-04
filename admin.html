@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Events</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4">
+    <a class="navbar-brand fw-bold" href="#">Hackathon Admin</a>
+    <div class="d-flex align-items-center ms-auto gap-3">
+      <div class="dropdown">
+        <img src="https://via.placeholder.com/40" class="rounded-circle" id="profileBtn" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor:pointer;">
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li class="dropdown-item-text fw-bold">Role: Admin</li>
+          <li class="dropdown-item-text text-muted">Email: admin@example.com</li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#">Change Password</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-outline-danger" onclick="location.href='/logout'">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Events Section -->
+  <div class="container py-4">
+    <h2 class="mb-4">Events</h2>
+    <div class="d-flex flex-wrap gap-3" id="eventsContainer"></div>
+  </div>
+
+  <!-- Modal: Add/Edit Event -->
+  <div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create New Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="eventForm">
+            <input type="hidden" id="eventId">
+            <div class="mb-3">
+              <input type="text" id="eventName" class="form-control" placeholder="Event Name" required>
+            </div>
+            <div class="mb-3">
+              <select id="eventStatus" class="form-select" required>
+                <option value="">Select Status</option>
+                <option>Upcoming</option>
+                <option>Ongoing</option>
+                <option>Past</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <input type="date" id="eventDate" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <textarea id="eventDesc" class="form-control" rows="3" placeholder="Description"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" id="modalSubmitBtn">Create</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const eventsContainer = document.getElementById('eventsContainer');
+    const eventForm = document.getElementById('eventForm');
+    const eventId = document.getElementById('eventId');
+    const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+    const modalTitle = document.querySelector('.modal-title');
+    const eventModal = document.getElementById('eventModal');
+
+    // Load events from DB
+    async function loadEvents() {
+      const res = await fetch('/api/events');
+      const events = await res.json();
+      eventsContainer.innerHTML = '';
+
+      events.forEach(event => {
+        const card = document.createElement('div');
+        card.className = 'card shadow-sm';
+        card.style.width = '16rem';
+        card.innerHTML = `
+          <div class="card-body">
+            <h5 class="card-title">${event.name}</h5>
+            <p class="card-text text-muted">${event.status}</p>
+            <p class="small">${new Date(event.date).toLocaleDateString()}</p>
+            <p class="small">${event.description || ''}</p>
+            <button class="btn btn-sm btn-outline-primary edit-btn" data-id="${event._id}" data-bs-toggle="modal" data-bs-target="#eventModal">Edit</button>
+          </div>
+        `;
+        eventsContainer.appendChild(card);
+      });
+
+      // Add new event card (+)
+      const addCard = document.createElement('div');
+      addCard.className = 'card border-dashed d-flex align-items-center justify-content-center text-center';
+      addCard.style.width = '16rem';
+      addCard.style.border = '2px dashed #ccc';
+      addCard.style.cursor = 'pointer';
+      addCard.setAttribute('data-bs-toggle', 'modal');
+      addCard.setAttribute('data-bs-target', '#eventModal');
+      addCard.innerHTML = `<div class="card-body"><h1 class="display-4">+</h1><p class="mb-0">Add Event</p></div>`;
+      eventsContainer.appendChild(addCard);
+
+      // Attach edit button listeners
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const event = events.find(e => e._id === id);
+
+          modalTitle.textContent = 'Edit Event';
+          modalSubmitBtn.textContent = 'Save Changes';
+          eventId.value = event._id;
+          document.getElementById('eventName').value = event.name;
+          document.getElementById('eventStatus').value = event.status;
+          document.getElementById('eventDate').value = event.date.split('T')[0];
+          document.getElementById('eventDesc').value = event.description || '';
+        });
+      });
+    }
+
+    // Handle form submit (create or edit)
+    eventForm.addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const body = {
+        name: document.getElementById('eventName').value,
+        status: document.getElementById('eventStatus').value,
+        date: document.getElementById('eventDate').value,
+        description: document.getElementById('eventDesc').value
+      };
+
+      if (eventId.value) {
+        // Edit event
+        await fetch(`/api/events/${eventId.value}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } else {
+        // Create new event
+        await fetch('/api/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+
+      bootstrap.Modal.getInstance(eventModal).hide();
+      eventForm.reset();
+      eventId.value = '';
+      modalTitle.textContent = 'Create New Event';
+      modalSubmitBtn.textContent = 'Create';
+      loadEvents();
+    });
+
+    // Reset modal when opened for adding
+    eventModal.addEventListener('show.bs.modal', e => {
+      if (!e.relatedTarget.classList.contains('edit-btn')) {
+        eventForm.reset();
+        eventId.value = '';
+        modalTitle.textContent = 'Create New Event';
+        modalSubmitBtn.textContent = 'Create';
+      }
+    });
+
+    loadEvents();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Participant Dashboard - Events</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm px-4">
+    <a class="navbar-brand fw-bold" href="#">Hackathon Participant</a>
+    <div class="d-flex align-items-center ms-auto gap-3">
+      <div class="dropdown">
+        <img src="https://via.placeholder.com/40" class="rounded-circle" id="profileBtn" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor:pointer;">
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li class="dropdown-item-text fw-bold">Role: Participant</li>
+          <li class="dropdown-item-text text-muted">Email: user@example.com</li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#">Change Password</a></li>
+        </ul>
+      </div>
+      <button class="btn btn-outline-danger" onclick="location.href='/logout'">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Events Section -->
+  <div class="container py-4">
+    <h2 class="mb-4">Events</h2>
+    <div class="d-flex flex-wrap gap-3" id="eventsContainer"></div>
+  </div>
+
+  <!-- Modal: Event Details + Apply -->
+  <div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body d-flex p-0">
+          <!-- Left: Event Details -->
+          <div class="w-50 border-end p-4" id="eventDetails"></div>
+
+          <!-- Right: Apply Form -->
+          <div class="w-50 p-4">
+            <h5 class="fw-bold mb-3">Apply Now</h5>
+            <form id="applyForm">
+              <div class="mb-3">
+                <input type="text" class="form-control" id="fullName" placeholder="Full Name" required>
+              </div>
+              <div class="mb-3">
+                <input type="email" class="form-control" id="email" placeholder="Email" required>
+              </div>
+              <div class="mb-3">
+                <textarea class="form-control" rows="3" id="reason" placeholder="Why should we select you?" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-success w-100">Apply</button>
+            </form>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const eventsContainer = document.getElementById('eventsContainer');
+    const eventDetails = document.getElementById('eventDetails');
+    const applyForm = document.getElementById('applyForm');
+    let currentEventId = null;
+
+    // Load events from DB
+    async function loadEvents() {
+      const res = await fetch('/api/events');
+      const events = await res.json();
+      eventsContainer.innerHTML = '';
+
+      events.forEach(event => {
+        const card = document.createElement('div');
+        card.className = 'card shadow-sm';
+        card.style.width = '16rem';
+        card.style.cursor = 'pointer';
+        card.setAttribute('data-bs-toggle', 'modal');
+        card.setAttribute('data-bs-target', '#eventModal');
+
+        card.addEventListener('click', () => {
+          currentEventId = event._id;
+          eventDetails.innerHTML = `
+            <h5 class="fw-bold">${event.name}</h5>
+            <p class="text-muted">${new Date(event.date).toLocaleDateString()}</p>
+            <p>${event.description || ''}</p>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="card-body">
+            <h5 class="card-title">${event.name}</h5>
+            <p class="card-text text-muted">${event.status}</p>
+            <p class="small">${new Date(event.date).toLocaleDateString()}</p>
+          </div>
+        `;
+
+        eventsContainer.appendChild(card);
+      });
+    }
+
+    // Handle application form
+    applyForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentEventId) return;
+
+      const body = {
+        fullName: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        reason: document.getElementById('reason').value
+      };
+
+      const res = await fetch(`/api/events/${currentEventId}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (res.ok) {
+        alert('Applied successfully!');
+        bootstrap.Modal.getInstance(document.getElementById('eventModal')).hide();
+        applyForm.reset();
+      } else {
+        const msg = await res.text();
+        alert(msg);
+      }
+    });
+
+    loadEvents();
+  </script>
+</body>
+</html>

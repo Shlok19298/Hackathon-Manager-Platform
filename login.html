@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - DrSight</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div style="margin-top: 225px;">
+      <div class="wrapper">
+        <h2 style="text-align:center;">Login</h2>
+      </div>
+      <main class="wrapper">
+          <form id="loginForm" action="/login" method="POST" style="max-width: 400px; margin: 40px auto; display: flex; flex-direction: column; gap: 20px;">
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" style="cursor: pointer;">Login</button>
+            <p>Don't have an account? <a href="/register">Register here</a></p>
+            <p><a href="index.html">Back to Home</a></p>
+          </form>
+      </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

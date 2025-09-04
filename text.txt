@@ -1,0 +1,25 @@
+everyone needs to login
+
+admin/judge{
+    it could shortlist a team
+    it could disqualify or reject a team
+    check every team's progress, structure and members of team
+    
+    attributes:name, id, list of upcoming or ongoing events, username, gender, dob
+}
+
+team leader{
+    add, remove, check all team members
+    check each and every team members progress
+    register/unregister for upcoming tests
+    submit final response as whole by side of all team members
+
+    attributes:name, id, list of upcoming or ongoing events, username, gender, dob, team name, team id, contest participated, role
+}
+
+team member{
+    submit their work
+    check team's progress
+
+    attributes:name, id, list of upcoming or ongoing events, username, gender, dob, team id, contest participated, role
+}
